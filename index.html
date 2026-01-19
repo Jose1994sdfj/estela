@@ -1,0 +1,3286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect | Tu Compañero Universitario Inteligente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.js"></script>
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4A6FA5;
+            --primary-light: #6B8DC3;
+            --secondary: #38B2AC;
+            --accent: #F6AD55;
+            --emotional: #ED64A6;
+            --success: #48BB78;
+            --warning: #ECC94B;
+            --danger: #F56565;
+            --dark: #2D3748;
+            --light: #F7FAFC;
+            --gray-100: #F7FAFC;
+            --gray-200: #EDF2F7;
+            --gray-300: #E2E8F0;
+            --gray-600: #718096;
+            
+            --gradient-primary: linear-gradient(135deg, #4A6FA5 0%, #38B2AC 100%);
+            --gradient-emotional: linear-gradient(135deg, #ED64A6 0%, #F6AD55 100%);
+            --gradient-success: linear-gradient(135deg, #48BB78 0%, #38B2AC 100%);
+            --gradient-dark: linear-gradient(135deg, #2D3748 0%, #4A5568 100%);
+            
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 20px 40px rgba(0, 0, 0, 0.12);
+            --shadow-large: 0 30px 60px rgba(0, 0, 0, 0.16);
+            
+            --radius-sm: 10px;
+            --radius-md: 15px;
+            --radius-lg: 20px;
+            --radius-xl: 30px;
+            --radius-full: 9999px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F7FAFC 0%, #EDF2F7 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMACIONES ===== */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(74, 111, 165, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(74, 111, 165, 0.6); }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== LAYOUT PRINCIPAL ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            padding: 15px 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 10px 0;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            animation: pulse 2s infinite;
+        }
+
+        .logo-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            background: rgba(74, 111, 165, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(74, 111, 165, 0.1);
+        }
+
+        .btn-emotional {
+            background: var(--gradient-emotional);
+            color: white;
+            box-shadow: 0 10px 30px rgba(237, 100, 166, 0.3);
+        }
+
+        .btn-emotional:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(237, 100, 166, 0.4);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .btn-lg {
+            padding: 16px 35px;
+            font-size: 1.1rem;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            padding-top: 150px;
+            padding-bottom: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 20%, rgba(74, 111, 165, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(237, 100, 166, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text {
+            animation: slideIn 1s ease-out;
+        }
+
+        .hero-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--emotional) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--gray-600);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .hero-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .feature:nth-child(1) .feature-icon { background: var(--primary); }
+        .feature:nth-child(2) .feature-icon { background: var(--secondary); }
+        .feature:nth-child(3) .feature-icon { background: var(--emotional); }
+
+        .hero-visual {
+            position: relative;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-primary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+        }
+
+        .user-info h3 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--gray-100);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .task-item:hover {
+            transform: translateX(10px);
+            background: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--gray-300);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .task-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .task-info h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .task-info p {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .emoji-tracker {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .emoji {
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: grayscale(100%);
+            position: relative;
+        }
+
+        .emoji:hover {
+            transform: scale(1.3);
+            filter: grayscale(0%);
+        }
+
+        .emoji.active {
+            filter: grayscale(0%);
+            animation: pulse 1s infinite;
+        }
+
+        .emoji-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .emoji:hover .emoji-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-5px);
+        }
+
+        /* ===== DASHBOARD SECTION ===== */
+        .dashboard {
+            min-height: 100vh;
+            padding-top: 80px;
+            background: linear-gradient(135deg, #F7FAFC 0%, #EDF2F7 100%);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px 20px;
+            box-shadow: var(--shadow-soft);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .sidebar-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+
+        .sidebar-menu a.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .sidebar-menu a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-text p {
+            color: var(--gray-600);
+        }
+
+        .date-display {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .stat-icon.primary { background: var(--primary); }
+        .stat-icon.secondary { background: var(--secondary); }
+        .stat-icon.emotional { background: var(--emotional); }
+        .stat-icon.success { background: var(--success); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .content-section {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .section-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .add-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .tasks-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .task-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            background: white;
+            box-shadow: var(--shadow-soft);
+            transform: translateX(5px);
+        }
+
+        .task-card.completed {
+            opacity: 0.7;
+            border-left-color: var(--success);
+        }
+
+        .task-card.completed .task-title {
+            text-decoration: line-through;
+            color: var(--gray-600);
+        }
+
+        .task-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid var(--gray-300);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .task-check.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .task-description {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .task-priority {
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-high { background: #FED7D7; color: #C53030; }
+        .priority-medium { background: #FEFCBF; color: #975A16; }
+        .priority-low { background: #C6F6D5; color: #22543D; }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .task-actions button {
+            background: none;
+            border: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .task-actions button:hover {
+            background: var(--gray-200);
+            color: var(--dark);
+        }
+
+        .calendar-container {
+            height: 500px;
+            margin-top: 20px;
+        }
+
+        .people-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .person-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 25px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .person-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .person-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-emotional);
+        }
+
+        .person-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .person-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-emotional);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .person-info h3 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .person-info p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .person-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            color: var(--gray-600);
+        }
+
+        .person-importance {
+            margin-top: 15px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 2px;
+            margin-top: 5px;
+        }
+
+        .star {
+            color: var(--gray-300);
+            font-size: 16px;
+        }
+
+        .star.filled {
+            color: #F6AD55;
+        }
+
+        .last-contact {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .emotions-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .emotion-chart {
+            background: white;
+            padding: 25px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .emotion-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .emotion-entry {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--gray-100);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--emotional);
+        }
+
+        .emotion-emoji {
+            font-size: 28px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emotion-content h4 {
+            margin-bottom: 5px;
+        }
+
+        .emotion-content p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        /* ===== MODALES ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+            box-shadow: var(--shadow-large);
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--gray-600);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .close-modal:hover {
+            background: var(--gray-200);
+            color: var(--dark);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+
+        .form-control.select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232D3748' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .emoji-selector {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .emoji-option {
+            font-size: 32px;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .emoji-option:hover {
+            transform: scale(1.2);
+            background: var(--gray-100);
+        }
+
+        .emoji-option.selected {
+            border-color: var(--emotional);
+            background: var(--gray-100);
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* ===== NOTIFICACIONES ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 15px 20px;
+            box-shadow: var(--shadow-medium);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .notification.success .notification-icon {
+            background: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            background: var(--danger);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-content h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .notification-content p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .close-notification {
+            background: none;
+            border: none;
+            color: var(--gray-600);
+            cursor: pointer;
+            padding: 5px;
+            font-size: 18px;
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--gray-600);
+            max-width: 700px;
+            margin: 0 auto 60px;
+            line-height: 1.6;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 40px 30px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .feature-card:nth-child(1)::before { background: var(--gradient-primary); }
+        .feature-card:nth-child(2)::before { background: var(--gradient-emotional); }
+        .feature-card:nth-child(3)::before { background: linear-gradient(135deg, var(--accent) 0%, var(--success) 100%); }
+
+        .feature-card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            color: white;
+        }
+
+        .feature-card:nth-child(1) .feature-card-icon { 
+            background: var(--gradient-primary);
+            box-shadow: 0 15px 30px rgba(74, 111, 165, 0.3);
+        }
+
+        .feature-card:nth-child(2) .feature-card-icon { 
+            background: var(--gradient-emotional);
+            box-shadow: 0 15px 30px rgba(237, 100, 166, 0.3);
+        }
+
+        .feature-card:nth-child(3) .feature-card-icon { 
+            background: linear-gradient(135deg, var(--accent) 0%, var(--success) 100%);
+            box-shadow: 0 15px 30px rgba(246, 173, 85, 0.3);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: var(--gray-600);
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* ===== CTA SECTION ===== */
+        .cta-section {
+            padding: 120px 0;
+            background: var(--gradient-primary);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .cta-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 50px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-cta {
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            border-radius: var(--radius-md);
+            background: white;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 80px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+
+        .footer-column h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #CBD5E0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #CBD5E0;
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        /* ===== PARTÍCULAS ===== */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* ===== UTILIDADES ===== */
+        .text-gradient {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .floating-animation {
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--gradient-primary);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: rotate 1s linear infinite;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .emotions-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+            
+            .cta-title {
+                font-size: 2.5rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .people-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== MENÚ MÓVIL ===== */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: var(--shadow-medium);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            padding: 20px;
+            z-index: 999;
+            display: none;
+        }
+
+        .mobile-menu.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loadingScreen">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+
+    <!-- Landing Page -->
+    <div id="landingPage">
+        <!-- Navbar -->
+        <nav class="navbar" id="navbar">
+            <div class="container">
+                <div class="nav-content">
+                    <a href="#" class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="logo-text">EduConnect</div>
+                    </a>
+
+                    <div class="nav-links">
+                        <a href="#inicio" class="nav-link active"><i class="fas fa-home"></i> Inicio</a>
+                        <a href="#caracteristicas" class="nav-link"><i class="fas fa-star"></i> Características</a>
+                        <a href="#demo" class="nav-link"><i class="fas fa-play-circle"></i> Demo</a>
+                        <a href="#testimonios" class="nav-link"><i class="fas fa-comments"></i> Testimonios</a>
+                    </div>
+
+                    <div class="auth-buttons">
+                        <a href="#" class="btn btn-primary" id="showLogin">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                        </a>
+                        <a href="#" class="btn btn-secondary" id="showRegister">
+                            <i class="fas fa-user-plus"></i> Registrarse
+                        </a>
+                    </div>
+
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <div class="mobile-nav-links">
+                <a href="#inicio" class="nav-link active"><i class="fas fa-home"></i> Inicio</a>
+                <a href="#caracteristicas" class="nav-link"><i class="fas fa-star"></i> Características</a>
+                <a href="#demo" class="nav-link"><i class="fas fa-play-circle"></i> Demo</a>
+                <a href="#testimonios" class="nav-link"><i class="fas fa-comments"></i> Testimonios</a>
+                <div class="auth-buttons" style="flex-direction: column; margin-top: 20px;">
+                    <a href="#" class="btn btn-primary" id="showLoginMobile">Iniciar Sesión</a>
+                    <a href="#" class="btn btn-secondary" id="showRegisterMobile">Registrarse</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="hero" id="inicio">
+            <div class="hero-bg"></div>
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-text reveal">
+                        <h1 class="hero-title">Tu Compañero<br>Universitario Inteligente</h1>
+                        <p class="hero-subtitle">
+                            La primera plataforma que combina organización académica con 
+                            seguimiento emocional. Organiza tus tareas, conecta con personas 
+                            especiales y lleva un diario de tus emociones.
+                        </p>
+                        
+                        <div class="hero-features">
+                            <div class="feature">
+                                <div class="feature-icon">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <span>Gestión Inteligente</span>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">
+                                    <i class="fas fa-heartbeat"></i>
+                                </div>
+                                <span>Seguimiento Emocional</span>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <span>Conexiones Especiales</span>
+                            </div>
+                        </div>
+
+                        <div class="cta-buttons">
+                            <button class="btn btn-primary btn-lg" id="getStartedBtn">
+                                <i class="fas fa-rocket"></i> Comenzar Gratis
+                            </button>
+                            <button class="btn btn-emotional btn-lg" id="viewDemoBtn">
+                                <i class="fas fa-play-circle"></i> Ver Demo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="hero-visual reveal delay-1">
+                        <div class="floating-card">
+                            <div class="card-header">
+                                <div class="avatar">
+                                    <i class="fas fa-user-graduate"></i>
+                                </div>
+                                <div class="user-info">
+                                    <h3>María González</h3>
+                                    <p>Estudiante de Psicología</p>
+                                </div>
+                            </div>
+
+                            <div class="task-list">
+                                <div class="task-item" onclick="demoCompleteTask(this)">
+                                    <div class="task-checkbox checked">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="task-info">
+                                        <h4>Entrega de Investigación</h4>
+                                        <p>Psicología Social - 10:00 AM</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" onclick="demoCompleteTask(this)">
+                                    <div class="task-checkbox"></div>
+                                    <div class="task-info">
+                                        <h4>Estudiar para Examen</h4>
+                                        <p>Matemáticas - 2:00 PM</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" onclick="demoCompleteTask(this)">
+                                    <div class="task-checkbox"></div>
+                                    <div class="task-info">
+                                        <h4>Reunión de Equipo</h4>
+                                        <p>Proyecto Final - 4:30 PM</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="emoji-tracker">
+                                <div class="emoji active" onclick="demoSelectEmoji(this)">
+                                    😊
+                                    <div class="emoji-tooltip">Feliz</div>
+                                </div>
+                                <div class="emoji" onclick="demoSelectEmoji(this)">
+                                    😢
+                                    <div class="emoji-tooltip">Triste</div>
+                                </div>
+                                <div class="emoji" onclick="demoSelectEmoji(this)">
+                                    😴
+                                    <div class="emoji-tooltip">Cansado</div>
+                                </div>
+                                <div class="emoji" onclick="demoSelectEmoji(this)">
+                                    🚀
+                                    <div class="emoji-tooltip">Energizado</div>
+                                </div>
+                                <div class="emoji" onclick="demoSelectEmoji(this)">
+                                    ❤️
+                                    <div class="emoji-tooltip">Enamorado</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" id="caracteristicas">
+            <div class="container">
+                <h2 class="section-title reveal">Características<br><span class="text-gradient">Exclusivas</span></h2>
+                <p class="section-subtitle reveal delay-1">
+                    Descubre todo lo que EduConnect puede hacer por tu vida universitaria
+                </p>
+
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-card-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h3>Calendario Inteligente</h3>
+                        <p>
+                            Organiza tus clases, tareas y eventos con nuestro calendario 
+                            interactivo que sugiere horarios óptimos según tu productividad.
+                        </p>
+                        <div class="feature-stats">
+                            <div class="stat">
+                                <span class="stat-value">95%</span>
+                                <span class="stat-label">Más productivo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-card reveal delay-1">
+                        <div class="feature-card-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <h3>Seguimiento Emocional</h3>
+                        <p>
+                            Registra tus emociones diarias y analiza cómo afectan tu 
+                            rendimiento académico. Conecta emociones con personas y eventos.
+                        </p>
+                        <div class="feature-stats">
+                            <div class="stat">
+                                <span class="stat-value">❤️</span>
+                                <span class="stat-label">Emociones</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-card reveal delay-2">
+                        <div class="feature-card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Conexiones Especiales</h3>
+                        <p>
+                            Mantén un registro de las personas importantes en tu vida 
+                            universitaria. Agrega notas, emociones y momentos especiales.
+                        </p>
+                        <div class="feature-stats">
+                            <div class="stat">
+                                <span class="stat-value">50+</span>
+                                <span class="stat-label">Personas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section" id="demo">
+            <div class="container">
+                <h2 class="cta-title reveal">¿Listo para transformar<br>tu experiencia universitaria?</h2>
+                <p class="cta-subtitle reveal delay-1">
+                    Únete a miles de estudiantes que ya están organizando su vida académica 
+                    y emocional con EduConnect. Comienza gratis hoy mismo.
+                </p>
+                
+                <div class="cta-buttons reveal delay-2">
+                    <button class="btn-cta" id="tryDashboardBtn">
+                        <i class="fas fa-rocket"></i> Probar Dashboard
+                    </button>
+                    <button class="btn-cta" style="background: transparent; color: white; border: 2px solid white;" id="learnMoreBtn">
+                        <i class="fas fa-info-circle"></i> Saber Más
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-column">
+                        <a href="#" class="logo" style="margin-bottom: 25px;">
+                            <div class="logo-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div class="logo-text">EduConnect</div>
+                        </a>
+                        <p style="color: #CBD5E0; line-height: 1.6; margin-bottom: 25px;">
+                            Tu compañero universitario inteligente. Organización académica 
+                            y seguimiento emocional en una sola plataforma.
+                        </p>
+                        <div class="social-links">
+                            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="footer-column">
+                        <h3>Producto</h3>
+                        <ul class="footer-links">
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Características</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Precios</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Casos de Éxito</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-column">
+                        <h3>Compañía</h3>
+                        <ul class="footer-links">
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Sobre Nosotros</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Blog</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Contacto</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <p>&copy; 2024 EduConnect. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Dashboard (Oculto por defecto) -->
+    <div class="dashboard" id="dashboard" style="display: none;">
+        <div class="container">
+            <div class="dashboard-grid">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <div class="sidebar-avatar" id="userAvatar">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <h3 id="userName">María González</h3>
+                        <p id="userCareer">Psicología</p>
+                    </div>
+                    
+                    <ul class="sidebar-menu">
+                        <li><a href="#" class="active" onclick="switchSection('overview')"><i class="fas fa-home"></i> Inicio</a></li>
+                        <li><a href="#" onclick="switchSection('tasks')"><i class="fas fa-tasks"></i> Tareas</a></li>
+                        <li><a href="#" onclick="switchSection('calendar')"><i class="fas fa-calendar"></i> Calendario</a></li>
+                        <li><a href="#" onclick="switchSection('people')"><i class="fas fa-users"></i> Personas</a></li>
+                        <li><a href="#" onclick="switchSection('emotions')"><i class="fas fa-heart"></i> Emociones</a></li>
+                        <li><a href="#" onclick="switchSection('stats')"><i class="fas fa-chart-bar"></i> Estadísticas</a></li>
+                        <li><a href="#" onclick="showNotification('Configuración abierta', 'info')"><i class="fas fa-cog"></i> Configuración</a></li>
+                        <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+                    </ul>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <!-- Overview Section -->
+                    <div class="content-section" id="overviewSection">
+                        <div class="welcome-card">
+                            <div class="welcome-header">
+                                <div class="welcome-text">
+                                    <h1>¡Hola, <span id="dashboardUserName">María</span>! 👋</h1>
+                                    <p>Tu progreso de hoy</p>
+                                </div>
+                                <div class="date-display" id="currentDate"></div>
+                            </div>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon primary">
+                                        <i class="fas fa-tasks"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="taskCount">5</h3>
+                                        <p>Tareas Pendientes</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon secondary">
+                                        <i class="fas fa-heart"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="emotionCount">3</h3>
+                                        <p>Emociones Registradas</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon emotional">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="peopleCount">8</h3>
+                                        <p>Personas Especiales</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon success">
+                                        <i class="fas fa-fire"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="streakCount">12</h3>
+                                        <p>Días Consecutivos</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-section">
+                            <div class="section-header">
+                                <h2>Tareas del Día</h2>
+                                <button class="add-btn" onclick="openTaskModal()">
+                                    <i class="fas fa-plus"></i> Nueva Tarea
+                                </button>
+                            </div>
+                            <div class="tasks-container" id="tasksList">
+                                <!-- Tareas se cargan dinámicamente -->
+                            </div>
+                        </div>
+
+                        <div class="content-section">
+                            <div class="section-header">
+                                <h2>Tu Estado Emocional Hoy</h2>
+                                <button class="add-btn" onclick="openEmotionModal()">
+                                    <i class="fas fa-plus"></i> Registrar Emoción
+                                </button>
+                            </div>
+                            <div class="emotions-container">
+                                <div class="emotion-chart">
+                                    <canvas id="emotionChart"></canvas>
+                                </div>
+                                <div class="emotion-history" id="emotionHistory">
+                                    <!-- Historial emocional -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Section -->
+                    <div class="content-section" id="tasksSection" style="display: none;">
+                        <div class="section-header">
+                            <h2>Todas tus Tareas</h2>
+                            <button class="add-btn" onclick="openTaskModal()">
+                                <i class="fas fa-plus"></i> Nueva Tarea
+                            </button>
+                        </div>
+                        <div class="tasks-container" id="allTasksList">
+                            <!-- Todas las tareas -->
+                        </div>
+                    </div>
+
+                    <!-- Calendar Section -->
+                    <div class="content-section" id="calendarSection" style="display: none;">
+                        <div class="section-header">
+                            <h2>Calendario</h2>
+                            <button class="add-btn" onclick="openEventModal()">
+                                <i class="fas fa-plus"></i> Nuevo Evento
+                            </button>
+                        </div>
+                        <div class="calendar-container">
+                            <div id="calendar"></div>
+                        </div>
+                    </div>
+
+                    <!-- People Section -->
+                    <div class="content-section" id="peopleSection" style="display: none;">
+                        <div class="section-header">
+                            <h2>Personas Especiales</h2>
+                            <button class="add-btn" onclick="openPersonModal()">
+                                <i class="fas fa-plus"></i> Nueva Persona
+                            </button>
+                        </div>
+                        <div class="people-grid" id="peopleGrid">
+                            <!-- Personas se cargan dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Emotions Section -->
+                    <div class="content-section" id="emotionsSection" style="display: none;">
+                        <div class="section-header">
+                            <h2>Diario Emocional</h2>
+                            <button class="add-btn" onclick="openEmotionModal()">
+                                <i class="fas fa-plus"></i> Nueva Entrada
+                            </button>
+                        </div>
+                        <div class="emotions-container">
+                            <div class="emotion-chart">
+                                <canvas id="detailedEmotionChart"></canvas>
+                            </div>
+                            <div class="emotion-history" id="detailedEmotionHistory">
+                                <!-- Historial completo -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Section -->
+                    <div class="content-section" id="statsSection" style="display: none;">
+                        <div class="section-header">
+                            <h2>Estadísticas</h2>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                            <div class="emotion-chart">
+                                <h3 style="margin-bottom: 20px;">Distribución de Emociones</h3>
+                                <canvas id="statsEmotionChart"></canvas>
+                            </div>
+                            <div class="emotion-chart">
+                                <h3 style="margin-bottom: 20px;">Productividad Semanal</h3>
+                                <canvas id="productivityChart"></canvas>
+                            </div>
+                        </div>
+                        <div style="margin-top: 30px; padding: 25px; background: var(--gray-100); border-radius: var(--radius-md);">
+                            <h3 style="margin-bottom: 15px;">Insights Personalizados</h3>
+                            <div id="insightsContent">
+                                <!-- Insights generados dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODALES ===== -->
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Iniciar Sesión</h2>
+                <button class="close-modal" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm" onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Correo Electrónico</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Tu contraseña" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('loginModal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Crear Cuenta</h2>
+                <button class="close-modal" onclick="closeModal('registerModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm" onsubmit="register(event)">
+                    <div class="form-group">
+                        <label for="registerName">Nombre Completo</label>
+                        <input type="text" id="registerName" class="form-control" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Correo Electrónico</label>
+                        <input type="email" id="registerEmail" class="form-control" placeholder="tu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <input type="password" id="registerPassword" class="form-control" placeholder="Mínimo 8 caracteres" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerCareer">Carrera</label>
+                        <input type="text" id="registerCareer" class="form-control" placeholder="Tu carrera" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('registerModal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Crear Cuenta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">Nueva Tarea</h2>
+                <button class="close-modal" onclick="closeModal('taskModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm" onsubmit="saveTask(event)">
+                    <div class="form-group">
+                        <label for="taskTitle">Título</label>
+                        <input type="text" id="taskTitle" class="form-control" placeholder="Ej: Estudiar para examen de matemáticas" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Descripción</label>
+                        <textarea id="taskDescription" class="form-control" rows="3" placeholder="Detalles de la tarea..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Prioridad</label>
+                        <select id="taskPriority" class="form-control select" required>
+                            <option value="baja">Baja</option>
+                            <option value="media" selected>Media</option>
+                            <option value="alta">Alta</option>
+                            <option value="urgente">Urgente</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">Fecha de Vencimiento</label>
+                        <input type="date" id="taskDueDate" class="form-control" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('taskModal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Tarea</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emotion Modal -->
+    <div class="modal" id="emotionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Registrar Emoción</h2>
+                <button class="close-modal" onclick="closeModal('emotionModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="emotionForm" onsubmit="saveEmotion(event)">
+                    <div class="form-group">
+                        <label>¿Cómo te sientes hoy?</label>
+                        <div class="emoji-selector">
+                            <div class="emoji-option" data-emotion="feliz" onclick="selectEmoji(this)">😊</div>
+                            <div class="emoji-option" data-emotion="triste" onclick="selectEmoji(this)">😢</div>
+                            <div class="emoji-option" data-emotion="enojado" onclick="selectEmoji(this)">😠</div>
+                            <div class="emoji-option" data-emotion="ansioso" onclick="selectEmoji(this)">😰</div>
+                            <div class="emoji-option" data-emotion="relajado" onclick="selectEmoji(this)">😌</div>
+                        </div>
+                        <input type="hidden" id="selectedEmotion" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="emotionIntensity">Intensidad (1-10)</label>
+                        <input type="range" id="emotionIntensity" class="form-control" min="1" max="10" value="5" required>
+                        <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                            <span>1</span>
+                            <span id="intensityValue">5</span>
+                            <span>10</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="emotionDescription">¿Qué te hace sentir así?</label>
+                        <textarea id="emotionDescription" class="form-control" rows="4" placeholder="Describe lo que te pasó hoy, qué te hizo sentir así..."></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('emotionModal')">Cancelar</button>
+                        <button type="submit" class="btn btn-emotional">Guardar Emoción</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Person Modal -->
+    <div class="modal" id="personModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nueva Persona Especial</h2>
+                <button class="close-modal" onclick="closeModal('personModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="personForm" onsubmit="savePerson(event)">
+                    <div class="form-group">
+                        <label for="personName">Nombre</label>
+                        <input type="text" id="personName" class="form-control" placeholder="Nombre de la persona" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="personType">Tipo de Relación</label>
+                        <select id="personType" class="form-control select" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="amigo">Amigo/a</option>
+                            <option value="compañero">Compañero/a de clase</option>
+                            <option value="profesor">Profesor/a</option>
+                            <option value="familia">Familiar</option>
+                            <option value="pareja">Pareja</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="personImportance">Importancia</label>
+                        <div class="stars" id="importanceStars">
+                            <span class="star" onclick="rateImportance(1)">★</span>
+                            <span class="star" onclick="rateImportance(2)">★</span>
+                            <span class="star" onclick="rateImportance(3)">★</span>
+                            <span class="star" onclick="rateImportance(4)">★</span>
+                            <span class="star" onclick="rateImportance(5)">★</span>
+                        </div>
+                        <input type="hidden" id="personImportance" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="personNotes">Notas</label>
+                        <textarea id="personNotes" class="form-control" rows="3" placeholder="Detalles sobre esta persona..."></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('personModal')">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar Persona</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // ===== VARIABLES GLOBALES =====
+        let currentUser = null;
+        let tasks = [];
+        let emotions = [];
+        let people = [];
+        let currentTaskId = null;
+        let emotionChart = null;
+        let detailedEmotionChart = null;
+        let statsEmotionChart = null;
+        let productivityChart = null;
+        let calendar = null;
+
+        // ===== INICIALIZACIÓN =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ocultar loading screen después de 1.5 segundos
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                initParticles();
+                initEventListeners();
+                updateDate();
+                loadDemoData();
+                initCharts();
+                initCalendar();
+                revealOnScroll();
+            }, 1500);
+
+            // Configurar fecha actual en inputs date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskDueDate').value = today;
+            document.getElementById('taskDueDate').min = today;
+        });
+
+        // ===== PARTÍCULAS =====
+        function initParticles() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: ["#4A6FA5", "#38B2AC", "#ED64A6", "#F6AD55"] },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.3, random: true },
+                    size: { value: 3, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#4A6FA5",
+                        opacity: 0.1,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 2,
+                        direction: "none",
+                        random: true,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: true, mode: "repulse" },
+                        onclick: { enable: true, mode: "push" }
+                    }
+                }
+            });
+        }
+
+        // ===== EVENT LISTENERS =====
+        function initEventListeners() {
+            // Navegación
+            document.getElementById('showLogin').addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal('loginModal');
+            });
+            
+            document.getElementById('showRegister').addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal('registerModal');
+            });
+            
+            document.getElementById('showLoginMobile').addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal('loginModal');
+                document.getElementById('mobileMenu').classList.remove('active');
+            });
+            
+            document.getElementById('showRegisterMobile').addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal('registerModal');
+                document.getElementById('mobileMenu').classList.remove('active');
+            });
+            
+            document.getElementById('getStartedBtn').addEventListener('click', () => {
+                openModal('registerModal');
+            });
+            
+            document.getElementById('viewDemoBtn').addEventListener('click', showDashboard);
+            document.getElementById('tryDashboardBtn').addEventListener('click', showDashboard);
+            document.getElementById('learnMoreBtn').addEventListener('click', () => {
+                showNotification('Próximamente: Más información sobre EduConnect', 'info');
+            });
+            
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.toggle('active');
+            });
+            
+            // Range input para intensidad de emoción
+            document.getElementById('emotionIntensity').addEventListener('input', function() {
+                document.getElementById('intensityValue').textContent = this.value;
+            });
+            
+            // Cerrar modales al hacer clic fuera
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+            
+            // Scroll de navbar
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+
+        // ===== NAVEGACIÓN =====
+        function showDashboard() {
+            document.getElementById('landingPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            updateDashboardData();
+        }
+
+        function logout() {
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                document.getElementById('landingPage').style.display = 'block';
+                document.getElementById('dashboard').style.display = 'none';
+                showNotification('Sesión cerrada exitosamente', 'success');
+            }
+        }
+
+        function switchSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remover activo de todos los enlaces del sidebar
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Mostrar sección seleccionada y marcar como activa
+            document.getElementById(sectionId + 'Section').style.display = 'block';
+            event.target.classList.add('active');
+            
+            // Actualizar datos específicos de la sección
+            if (sectionId === 'tasks') {
+                renderAllTasks();
+            } else if (sectionId === 'people') {
+                renderPeople();
+            } else if (sectionId === 'emotions') {
+                renderDetailedEmotions();
+                updateDetailedEmotionChart();
+            } else if (sectionId === 'stats') {
+                updateStatsCharts();
+                generateInsights();
+            }
+        }
+
+        // ===== MODALES =====
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+            resetForm(modalId);
+        }
+
+        function resetForm(modalId) {
+            const form = document.getElementById(modalId.replace('Modal', 'Form'));
+            if (form) {
+                form.reset();
+                currentTaskId = null;
+                document.getElementById('taskModalTitle').textContent = 'Nueva Tarea';
+                
+                // Reset emociones
+                document.querySelectorAll('.emoji-option').forEach(emoji => {
+                    emoji.classList.remove('selected');
+                });
+                document.getElementById('selectedEmotion').value = '';
+                document.getElementById('intensityValue').textContent = '5';
+                document.getElementById('emotionIntensity').value = '5';
+                
+                // Reset estrellas de importancia
+                document.querySelectorAll('#importanceStars .star').forEach((star, index) => {
+                    star.classList.toggle('filled', index < 3);
+                });
+                document.getElementById('personImportance').value = '3';
+            }
+        }
+
+        // ===== AUTENTICACIÓN (DEMO) =====
+        function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Demo - credenciales hardcodeadas
+            if (email && password.length >= 6) {
+                currentUser = {
+                    name: email.split('@')[0],
+                    email: email,
+                    career: 'Estudiante'
+                };
+                
+                closeModal('loginModal');
+                showDashboard();
+                showNotification('¡Bienvenido de nuevo!', 'success');
+            } else {
+                showNotification('Por favor ingresa credenciales válidas', 'error');
+            }
+        }
+
+        function register(event) {
+            event.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const career = document.getElementById('registerCareer').value;
+            
+            if (name && email && password.length >= 8 && career) {
+                currentUser = {
+                    name: name,
+                    email: email,
+                    career: career
+                };
+                
+                closeModal('registerModal');
+                showDashboard();
+                showNotification('¡Cuenta creada exitosamente!', 'success');
+            } else {
+                showNotification('Por favor completa todos los campos correctamente', 'error');
+            }
+        }
+
+        // ===== TAREAS =====
+        function openTaskModal(taskId = null) {
+            currentTaskId = taskId;
+            
+            if (taskId) {
+                // Editar tarea existente
+                const task = tasks.find(t => t.id === taskId);
+                if (task) {
+                    document.getElementById('taskModalTitle').textContent = 'Editar Tarea';
+                    document.getElementById('taskTitle').value = task.title;
+                    document.getElementById('taskDescription').value = task.description;
+                    document.getElementById('taskPriority').value = task.priority;
+                    document.getElementById('taskDueDate').value = task.dueDate;
+                }
+            }
+            
+            openModal('taskModal');
+        }
+
+        function saveTask(event) {
+            event.preventDefault();
+            
+            const task = {
+                id: currentTaskId || Date.now().toString(),
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                priority: document.getElementById('taskPriority').value,
+                dueDate: document.getElementById('taskDueDate').value,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            if (currentTaskId) {
+                // Actualizar tarea existente
+                const index = tasks.findIndex(t => t.id === currentTaskId);
+                if (index !== -1) {
+                    tasks[index] = task;
+                    showNotification('Tarea actualizada', 'success');
+                }
+            } else {
+                // Nueva tarea
+                tasks.unshift(task);
+                showNotification('Tarea creada exitosamente', 'success');
+            }
+            
+            closeModal('taskModal');
+            updateDashboardData();
+        }
+
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                task.completedAt = task.completed ? new Date().toISOString() : null;
+                
+                updateDashboardData();
+                showNotification(task.completed ? '¡Tarea completada! 🎉' : 'Tarea marcada como pendiente', 'success');
+                
+                // Efecto de confeti para tareas completadas
+                if (task.completed) {
+                    createConfetti();
+                }
+            }
+        }
+
+        function deleteTask(taskId) {
+            if (confirm('¿Estás seguro de eliminar esta tarea?')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                updateDashboardData();
+                showNotification('Tarea eliminada', 'success');
+            }
+        }
+
+        function renderTasks() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayTasks = tasks.filter(task => task.dueDate === today && !task.completed);
+            const container = document.getElementById('tasksList');
+            
+            if (todayTasks.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-600);">
+                        <i class="fas fa-check-circle" style="font-size: 48px; color: var(--success); margin-bottom: 15px;"></i>
+                        <h3>¡No hay tareas para hoy!</h3>
+                        <p>Todas las tareas están completadas o no hay tareas programadas para hoy.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = todayTasks.map(task => `
+                <div class="task-card ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                    <div class="task-check ${task.completed ? 'checked' : ''}" onclick="toggleTask('${task.id}')">
+                        ${task.completed ? '✓' : ''}
+                    </div>
+                    <div class="task-content">
+                        <h3 class="task-title">${task.title}</h3>
+                        <p class="task-description">${task.description || ''}</p>
+                        <div class="task-meta">
+                            <span class="task-priority priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                            <span class="date">${formatDate(task.dueDate)}</span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button onclick="openTaskModal('${task.id}')"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTask('${task.id}')"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAllTasks() {
+            const container = document.getElementById('allTasksList');
+            const sortedTasks = [...tasks].sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+            
+            if (sortedTasks.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-600);">
+                        <i class="fas fa-tasks" style="font-size: 48px; color: var(--primary); margin-bottom: 15px;"></i>
+                        <h3>No hay tareas</h3>
+                        <p>Crea tu primera tarea haciendo clic en "Nueva Tarea"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = sortedTasks.map(task => `
+                <div class="task-card ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                    <div class="task-check ${task.completed ? 'checked' : ''}" onclick="toggleTask('${task.id}')">
+                        ${task.completed ? '✓' : ''}
+                    </div>
+                    <div class="task-content">
+                        <h3 class="task-title">${task.title}</h3>
+                        <p class="task-description">${task.description || ''}</p>
+                        <div class="task-meta">
+                            <span class="task-priority priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                            <span class="date">${formatDate(task.dueDate)}</span>
+                            ${task.completed ? '<span class="date"><i class="fas fa-check"></i> Completada: ' + formatDate(task.completedAt) + '</span>' : ''}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button onclick="openTaskModal('${task.id}')"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTask('${task.id}')"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== EMOCIONES =====
+        function selectEmoji(element) {
+            document.querySelectorAll('.emoji-option').forEach(emoji => {
+                emoji.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            document.getElementById('selectedEmotion').value = element.dataset.emotion;
+        }
+
+        function openEmotionModal() {
+            openModal('emotionModal');
+        }
+
+        function saveEmotion(event) {
+            event.preventDefault();
+            
+            const emotion = {
+                id: Date.now().toString(),
+                emotion: document.getElementById('selectedEmotion').value,
+                intensity: parseInt(document.getElementById('emotionIntensity').value),
+                description: document.getElementById('emotionDescription').value,
+                date: new Date().toISOString(),
+                emoji: getEmojiForEmotion(document.getElementById('selectedEmotion').value)
+            };
+            
+            emotions.unshift(emotion);
+            closeModal('emotionModal');
+            updateDashboardData();
+            showNotification('Emoción registrada exitosamente', 'success');
+        }
+
+        function getEmojiForEmotion(emotion) {
+            const emojiMap = {
+                'feliz': '😊',
+                'triste': '😢',
+                'enojado': '😠',
+                'ansioso': '😰',
+                'relajado': '😌'
+            };
+            return emojiMap[emotion] || '😊';
+        }
+
+        function renderEmotions() {
+            const container = document.getElementById('emotionHistory');
+            const recentEmotions = emotions.slice(0, 5);
+            
+            if (recentEmotions.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--gray-600);">
+                        <i class="fas fa-heart" style="font-size: 32px; color: var(--emotional); margin-bottom: 10px;"></i>
+                        <p>No hay emociones registradas hoy</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = recentEmotions.map(emotion => `
+                <div class="emotion-entry">
+                    <div class="emotion-emoji">${emotion.emoji}</div>
+                    <div class="emotion-content">
+                        <h4>${capitalizeFirstLetter(emotion.emotion)}</h4>
+                        <p>${emotion.description || 'Sin descripción'}</p>
+                        <small>Intensidad: ${emotion.intensity}/10 • ${formatTime(emotion.date)}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDetailedEmotions() {
+            const container = document.getElementById('detailedEmotionHistory');
+            
+            if (emotions.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-600);">
+                        <i class="fas fa-heart" style="font-size: 48px; color: var(--emotional); margin-bottom: 15px;"></i>
+                        <h3>No hay emociones registradas</h3>
+                        <p>Comienza tu diario emocional registrando cómo te sientes</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = emotions.map(emotion => `
+                <div class="emotion-entry">
+                    <div class="emotion-emoji">${emotion.emoji}</div>
+                    <div class="emotion-content">
+                        <h4>${capitalizeFirstLetter(emotion.emotion)}</h4>
+                        <p>${emotion.description || 'Sin descripción'}</p>
+                        <small>Intensidad: ${emotion.intensity}/10 • ${formatDateTime(emotion.date)}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== PERSONAS =====
+        function openPersonModal() {
+            openModal('personModal');
+        }
+
+        function rateImportance(rating) {
+            const stars = document.querySelectorAll('#importanceStars .star');
+            stars.forEach((star, index) => {
+                star.classList.toggle('filled', index < rating);
+            });
+            document.getElementById('personImportance').value = rating;
+        }
+
+        function savePerson(event) {
+            event.preventDefault();
+            
+            const person = {
+                id: Date.now().toString(),
+                name: document.getElementById('personName').value,
+                type: document.getElementById('personType').value,
+                importance: parseInt(document.getElementById('personImportance').value),
+                notes: document.getElementById('personNotes').value,
+                lastContact: new Date().toISOString(),
+                avatarColor: getRandomColor()
+            };
+            
+            people.unshift(person);
+            closeModal('personModal');
+            updateDashboardData();
+            showNotification('Persona guardada exitosamente', 'success');
+        }
+
+        function renderPeople() {
+            const container = document.getElementById('peopleGrid');
+            const sortedPeople = [...people].sort((a, b) => b.importance - a.importance);
+            
+            if (sortedPeople.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-600); grid-column: 1 / -1;">
+                        <i class="fas fa-users" style="font-size: 48px; color: var(--emotional); margin-bottom: 15px;"></i>
+                        <h3>No hay personas registradas</h3>
+                        <p>Comienza agregando personas importantes en tu vida universitaria</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = sortedPeople.map(person => `
+                <div class="person-card">
+                    <div class="person-header">
+                        <div class="person-avatar" style="background: ${person.avatarColor}">
+                            ${person.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="person-info">
+                            <h3>${person.name}</h3>
+                            <p>${getTypeLabel(person.type)}</p>
+                        </div>
+                    </div>
+                    <div class="person-importance">
+                        <small>Importancia:</small>
+                        <div class="stars">
+                            ${Array(5).fill().map((_, i) => 
+                                `<span class="star ${i < person.importance ? 'filled' : ''}">★</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    <div class="last-contact">
+                        <i class="far fa-clock"></i>
+                        Último contacto: ${formatDate(person.lastContact)}
+                    </div>
+                    ${person.notes ? `<p style="margin-top: 15px; font-size: 0.9rem; color: var(--gray-600);">${person.notes}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function getTypeLabel(type) {
+            const labels = {
+                'amigo': 'Amigo/a',
+                'compañero': 'Compañero/a de clase',
+                'profesor': 'Profesor/a',
+                'familia': 'Familiar',
+                'pareja': 'Pareja',
+                'otro': 'Otro'
+            };
+            return labels[type] || type;
+        }
+
+        // ===== CALENDARIO =====
+        function initCalendar() {
+            const calendarEl = document.getElementById('calendar');
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: [
+                    {
+                        title: 'Examen de Matemáticas',
+                        start: new Date(),
+                        color: '#F56565'
+                    },
+                    {
+                        title: 'Reunión de Proyecto',
+                        start: new Date(new Date().setDate(new Date().getDate() + 2)),
+                        color: '#4A6FA5'
+                    },
+                    {
+                        title: 'Entrega de Investigación',
+                        start: new Date(new Date().setDate(new Date().getDate() + 5)),
+                        color: '#38B2AC'
+                    }
+                ],
+                eventClick: function(info) {
+                    alert('Evento: ' + info.event.title);
+                },
+                locale: 'es'
+            });
+            calendar.render();
+        }
+
+        function openEventModal() {
+            showNotification('Próximamente: Agregar eventos al calendario', 'info');
+        }
+
+        // ===== GRÁFICOS =====
+        function initCharts() {
+            // Gráfico de emociones principal
+            const emotionCtx = document.getElementById('emotionChart').getContext('2d');
+            emotionChart = new Chart(emotionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Feliz', 'Triste', 'Enojado', 'Ansioso', 'Relajado'],
+                    datasets: [{
+                        data: [12, 2, 1, 3, 8],
+                        backgroundColor: [
+                            '#48BB78',
+                            '#4A6FA5',
+                            '#F56565',
+                            '#ED8936',
+                            '#9F7AEA'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de emociones detallado
+            const detailedCtx = document.getElementById('detailedEmotionChart').getContext('2d');
+            detailedEmotionChart = new Chart(detailedCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    datasets: [{
+                        label: 'Estado de Ánimo',
+                        data: [7, 8, 6, 9, 8, 7, 9],
+                        borderColor: '#ED64A6',
+                        backgroundColor: 'rgba(237, 100, 166, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 1,
+                            max: 10
+                        }
+                    }
+                }
+            });
+
+            // Gráficos de estadísticas
+            initStatsCharts();
+        }
+
+        function initStatsCharts() {
+            // Gráfico de distribución de emociones
+            const statsCtx = document.getElementById('statsEmotionChart').getContext('2d');
+            statsEmotionChart = new Chart(statsCtx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Feliz', 'Productivo', 'Estresado', 'Cansado', 'Motivado'],
+                    datasets: [{
+                        data: [15, 12, 8, 5, 10],
+                        backgroundColor: [
+                            'rgba(72, 187, 120, 0.7)',
+                            'rgba(74, 111, 165, 0.7)',
+                            'rgba(245, 101, 101, 0.7)',
+                            'rgba(246, 173, 85, 0.7)',
+                            'rgba(159, 122, 234, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+
+            // Gráfico de productividad
+            const prodCtx = document.getElementById('productivityChart').getContext('2d');
+            productivityChart = new Chart(prodCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+                    datasets: [{
+                        label: 'Tareas Completadas',
+                        data: [12, 15, 10, 18],
+                        backgroundColor: 'rgba(74, 111, 165, 0.7)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateEmotionChart() {
+            if (emotionChart) {
+                // Actualizar con datos reales
+                const emotionCounts = {
+                    'feliz': 0,
+                    'triste': 0,
+                    'enojado': 0,
+                    'ansioso': 0,
+                    'relajado': 0
+                };
+                
+                emotions.forEach(emotion => {
+                    if (emotionCounts.hasOwnProperty(emotion.emotion)) {
+                        emotionCounts[emotion.emotion]++;
+                    }
+                });
+                
+                emotionChart.data.datasets[0].data = [
+                    emotionCounts.feliz,
+                    emotionCounts.triste,
+                    emotionCounts.enojado,
+                    emotionCounts.ansioso,
+                    emotionCounts.relajado
+                ];
+                emotionChart.update();
+            }
+        }
+
+        function updateDetailedEmotionChart() {
+            if (detailedEmotionChart) {
+                // Generar datos semanales basados en emociones
+                const last7Days = Array.from({length: 7}, (_, i) => {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    return date.toISOString().split('T')[0];
+                }).reverse();
+                
+                const dailyAverages = last7Days.map(day => {
+                    const dayEmotions = emotions.filter(e => e.date.startsWith(day));
+                    if (dayEmotions.length === 0) return 5;
+                    return dayEmotions.reduce((sum, e) => sum + e.intensity, 0) / dayEmotions.length;
+                });
+                
+                detailedEmotionChart.data.datasets[0].data = dailyAverages;
+                detailedEmotionChart.update();
+            }
+        }
+
+        function updateStatsCharts() {
+            // Actualizar gráficos de estadísticas
+            if (statsEmotionChart && productivityChart) {
+                // Aquí iría la lógica para actualizar con datos reales
+                statsEmotionChart.update();
+                productivityChart.update();
+            }
+        }
+
+        function generateInsights() {
+            const insights = [
+                "📈 Tu productividad es 40% mayor los martes",
+                "❤️ Tu estado de ánimo mejora después de interactuar con María",
+                "🎯 Completas más tareas cuando las programas para la mañana",
+                "😊 Estás más feliz cuando duermes 8 horas o más",
+                "👥 Tienes un buen equilibrio entre vida social y académica"
+            ];
+            
+            const container = document.getElementById('insightsContent');
+            container.innerHTML = insights.map(insight => `
+                <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; padding: 15px; background: white; border-radius: var(--radius-md);">
+                    <div style="font-size: 24px;">${insight.split(' ')[0]}</div>
+                    <div>${insight.substring(insight.indexOf(' ') + 1)}</div>
+                </div>
+            `).join('');
+        }
+
+        // ===== DATOS DE DEMO =====
+        function loadDemoData() {
+            // Tareas de ejemplo
+            tasks = [
+                {
+                    id: '1',
+                    title: 'Estudiar para examen de matemáticas',
+                    description: 'Repasar capítulos 5-8',
+                    priority: 'alta',
+                    dueDate: new Date().toISOString().split('T')[0],
+                    completed: true,
+                    createdAt: '2024-10-20'
+                },
+                {
+                    id: '2',
+                    title: 'Entrega de proyecto final',
+                    description: 'Documentación y presentación',
+                    priority: 'urgente',
+                    dueDate: new Date(new Date().setDate(new Date().getDate() + 2)).toISOString().split('T')[0],
+                    completed: false,
+                    createdAt: '2024-10-18'
+                },
+                {
+                    id: '3',
+                    title: 'Leer artículos de psicología',
+                    description: '3 artículos para seminario',
+                    priority: 'media',
+                    dueDate: new Date(new Date().setDate(new Date().getDate() + 1)).toISOString().split('T')[0],
+                    completed: false,
+                    createdAt: '2024-10-19'
+                }
+            ];
+            
+            // Emociones de ejemplo
+            emotions = [
+                {
+                    id: '1',
+                    emotion: 'feliz',
+                    intensity: 8,
+                    description: 'Examen salió muy bien',
+                    date: new Date().toISOString(),
+                    emoji: '😊'
+                },
+                {
+                    id: '2',
+                    emotion: 'relajado',
+                    intensity: 7,
+                    description: 'Tarde tranquila con amigos',
+                    date: new Date(new Date().setDate(new Date().getDate() - 1)).toISOString(),
+                    emoji: '😌'
+                }
+            ];
+            
+            // Personas de ejemplo
+            people = [
+                {
+                    id: '1',
+                    name: 'Carlos Rodríguez',
+                    type: 'amigo',
+                    importance: 5,
+                    notes: 'Compañero de estudio, muy apoyador',
+                    lastContact: new Date().toISOString(),
+                    avatarColor: '#4A6FA5'
+                },
+                {
+                    id: '2',
+                    name: 'María López',
+                    type: 'compañero',
+                    importance: 4,
+                    notes: 'Grupo de proyecto final',
+                    lastContact: new Date(new Date().setDate(new Date().getDate() - 2)).toISOString(),
+                    avatarColor: '#ED64A6'
+                }
+            ];
+        }
+
+        // ===== ACTUALIZACIÓN DE DATOS =====
+        function updateDashboardData() {
+            if (!currentUser) {
+                currentUser = {
+                    name: 'María',
+                    career: 'Psicología'
+                };
+            }
+            
+            // Actualizar información del usuario
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userCareer').textContent = currentUser.career;
+            document.getElementById('dashboardUserName').textContent = currentUser.name.split(' ')[0];
+            document.getElementById('userAvatar').innerHTML = `<i class="fas fa-user-graduate"></i>`;
+            
+            // Actualizar contadores
+            document.getElementById('taskCount').textContent = tasks.filter(t => !t.completed).length;
+            document.getElementById('emotionCount').textContent = emotions.length;
+            document.getElementById('peopleCount').textContent = people.length;
+            document.getElementById('streakCount').textContent = Math.floor(Math.random() * 20) + 5;
+            
+            // Renderizar datos
+            renderTasks();
+            renderEmotions();
+            renderPeople();
+            
+            // Actualizar gráficos
+            updateEmotionChart();
+        }
+
+        // ===== FUNCIONES UTILITARIAS =====
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', options);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDateTime(dateString) {
+            return `${formatDate(dateString)} ${formatTime(dateString)}`;
+        }
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        function getRandomColor() {
+            const colors = ['#4A6FA5', '#38B2AC', '#ED64A6', '#F6AD55', '#9F7AEA', '#48BB78'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-icon">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>${type === 'success' ? 'Éxito' : type === 'error' ? 'Error' : 'Información'}</h4>
+                    <p>${message}</p>
+                </div>
+                <button class="close-notification" onclick="this.parentElement.remove()">&times;</button>
+            `;
+            
+            document.getElementById('notificationContainer').appendChild(notification);
+            
+            // Auto-eliminar después de 5 segundos
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function createConfetti() {
+            const colors = ['#4A6FA5', '#38B2AC', '#ED64A6', '#F6AD55', '#48BB78'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-20px';
+                confetti.style.zIndex = '9999';
+                confetti.style.animation = `confetti ${Math.random() * 3 + 2}s linear forwards`;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+
+        // Función de demo para landing page
+        function demoCompleteTask(element) {
+            const checkbox = element.querySelector('.task-checkbox');
+            checkbox.classList.toggle('checked');
+            if (checkbox.classList.contains('checked')) {
+                checkbox.innerHTML = '<i class="fas fa-check"></i>';
+                showNotification('¡Tarea completada! 🎉', 'success');
+            } else {
+                checkbox.innerHTML = '';
+            }
+        }
+
+        function demoSelectEmoji(element) {
+            document.querySelectorAll('.emoji').forEach(emoji => {
+                emoji.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // Inicializar scroll animations
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+    </script>
+</body>
+</html>
